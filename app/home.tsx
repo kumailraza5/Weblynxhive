@@ -11,6 +11,43 @@ const services=[{icon:Scissors,name:'Video editing & clipping',href:'/services/v
 const serviceImages=[{src:'/video-editing-workspace.webp',width:1400,height:788,alt:'Professional video editing workstation and timeline',label:'VIDEO & CONTENT'},{src:'/realestate.webp',width:1348,height:595,alt:'Real Estate Operations software dashboard from our portfolio',label:'SOFTWARE & SAAS'},{src:'/karma-kreations.webp',width:1348,height:926,alt:'Karma Kreations by Nitu Shopify storefront',label:'SHOPIFY & COMMERCE'},{src:'/webflow1.webp',width:1600,height:730,alt:'Agile by Design website from our portfolio',label:'WEB EXPERIENCES'},{src:'/service-marketing.webp',width:1200,height:855,alt:'Laptop displaying marketing analytics on a desk',label:'STRATEGY & GROWTH'},{src:'/service-social.webp',width:1200,height:800,alt:'Browsing a social media content grid on a smartphone',label:'SOCIAL & COMMUNITY'}];
 const categories=['All projects','Software & SaaS','Shopify','WordPress','Webflow & Framer','AI & automation','Design Concepts'];
 const group=(p:Project)=>p.category==='Full stack'?'Software & SaaS':p.category==='Webflow'?'Webflow & Framer':p.category;
+function StudioWebGL({image}:{image:string}){
+  const canvasRef=useRef<HTMLCanvasElement>(null);
+  const sceneRef=useRef<{setTilt:(x:number,y:number)=>void;setImage:(url:string)=>void;setPaused:(value:boolean)=>void;dispose:()=>void}|null>(null);
+  const [ready,setReady]=useState(false);
+  const [unsupported,setUnsupported]=useState(false);
+  useEffect(()=>{
+    const canvas=canvasRef.current;
+    if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    let canceled=false;
+    let observer:IntersectionObserver|null=null;
+    let visibility=()=>{};
+    import('./studio-webgl.js').then(({makeScene})=>{
+      if(canceled)return;
+      try{
+        const scene=makeScene(canvas,image,()=>{if(!canceled)setReady(true);});
+        if(!scene){setUnsupported(true);return;}
+        sceneRef.current=scene;
+        visibility=()=>scene.setPaused(document.hidden);
+        document.addEventListener('visibilitychange',visibility);
+        observer=new IntersectionObserver((entries)=>scene.setPaused(!entries[0]?.isIntersecting||document.hidden),{threshold:.05});
+        observer.observe(canvas);
+      }catch{setUnsupported(true);}
+    }).catch(()=>{if(!canceled)setUnsupported(true);});
+    return()=>{canceled=true;observer?.disconnect();document.removeEventListener('visibilitychange',visibility);sceneRef.current?.dispose();sceneRef.current=null;};
+  },[]);
+  useEffect(()=>{sceneRef.current?.setImage(image);},[image]);
+  function move(event:React.PointerEvent<HTMLDivElement>){
+    const rect=event.currentTarget.getBoundingClientRect();
+    sceneRef.current?.setTilt(Math.max(-1,Math.min(1,((event.clientY-rect.top)/rect.height-.5)*2)),Math.max(-1,Math.min(1,((event.clientX-rect.left)/rect.width-.5)*2)));
+  }
+  return <div className={'studio-3d-object'+(ready&&!unsupported?' is-ready':'')} onPointerMove={move} onPointerLeave={()=>sceneRef.current?.setTilt(0,0)}>
+    <div className="studio-3d-aura" aria-hidden="true"/>
+    <img className="studio-3d-fallback" src="/hero-devices-768.webp" width={768} height={512} alt="Digital studio laptop showcase" aria-hidden="true"/>
+    <canvas ref={canvasRef} className="studio-webgl-canvas" aria-hidden="true"/>
+    <span className="studio-3d-label">A CLOSER LOOK <span>—</span> INTERACTIVE 3D</span>
+  </div>;
+}
 export default function Home(){const [menu,setMenu]=useState(false);const [orbitPaused,setOrbitPaused]=useState(false);const [heroSlide,setHeroSlide]=useState(0);const [filter,setFilter]=useState('All projects');const [all,setAll]=useState(false);const [selected,setSelected]=useState<Project|null>(null);const [sent,setSent]=useState(false);const dialog=useRef<HTMLDialogElement>(null);const filtered=projects.filter(p=>filter==='All projects'?p.category!=='Design Concepts':group(p)===filter);useEffect(()=>{const mobile=window.matchMedia('(max-width: 760px)');const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let interval:number|undefined;function mobileSlideMotion(){if(interval!==undefined){window.clearInterval(interval);interval=undefined;}if(mobile.matches&&!reduced.matches){interval=window.setInterval(()=>{if(!document.hidden)setHeroSlide(v=>(v+1)%mobileHeroProjects.length)},6200);}}mobileSlideMotion();mobile.addEventListener('change',mobileSlideMotion);reduced.addEventListener('change',mobileSlideMotion);return()=>{if(interval!==undefined)window.clearInterval(interval);mobile.removeEventListener('change',mobileSlideMotion);reduced.removeEventListener('change',mobileSlideMotion);};},[]);function open(p:Project){setSelected(p);dialog.current?.showModal()}return <>
 <header><a href="#home" aria-label="Weblynx Hive home"><img className="logo" src="/logo.webp" width={640} height={191} alt="Weblynx Hive"/></a><nav className={menu?'open':''} aria-label="Main navigation">{[['Services','services'],['Our work','work'],['Video & social','video-social'],['The agency','about'],['Reviews','reviews']].map(([label,id])=><a key={id} href={id==='services'?'/services/':'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}</nav><a className="button small" href="#contact">Let’s talk <ArrowUpRight size={16}/></a><button className="menu" aria-label="Toggle menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></header>
 <main><section className="premium-hero" id="home"><div className="hero-inner"><div className="hero-meta"><span><i className="dot"/> INDEPENDENT THINKING. CONNECTED EXPERTISE.</span><span>PAKISTAN ↗ WORLDWIDE</span></div><div className="premium-grid"><div className="premium-copy"><h1>Digital Solutions for<br/><span>Modern Brands.</span></h1><p>We build websites, Shopify stores and custom software, with video editing, digital marketing and social media support for businesses worldwide.</p><div className="hero-actions"><a className="button" href="#contact">Start your project <ArrowUpRight size={18}/></a><a className="text-link" href="#work">Explore our work <ArrowDown size={17}/></a></div><div className="hero-service-strip">{[{icon:Code2,label:'Development'},{icon:Play,label:'Video & Content'},{icon:ShoppingBag,label:'E-commerce'},{icon:BarChart3,label:'Digital Marketing'}].map(s=><a href="#services" key={s.label}><span><s.icon size={23}/></span>{s.label}</a>)}</div><div className="hero-proof"><div><strong>{projects.filter(p=>p.category!=='Design Concepts').length}</strong><span>Portfolio projects</span></div><div><strong>6</strong><span>Connected services</span></div><div><strong>Worldwide</strong><span>Remote collaboration</span></div></div></div><div className={'device-scene'+(orbitPaused?' is-paused':'')}><div className="device-ring" aria-hidden="true"/><img className="hero-devices" src="/hero-devices.webp" srcSet="/hero-devices-768.webp 768w, /hero-devices.webp 1536w" sizes="(max-width: 760px) 100vw, (max-width: 1500px) 58vw, 850px" width={1536} height={1024} alt="Teal-lit laptop and smartphone showcasing a digital experience and video editing" fetchPriority="high"/><div className="orbit-cards">{[{icon:Code2,title:'Custom Software',detail:'& SaaS'},{icon:Scissors,title:'Video Editing',detail:'& Clipping'},{icon:BarChart3,title:'Digital',detail:'Marketing'},{icon:ShoppingBag,title:'Shopify &',detail:'E-commerce'}].map((s,i)=><a className={'orbit-card orbit-card-'+i} key={s.title} href="#services"><s.icon size={28}/><span>{s.title}<br/>{s.detail}</span></a>)}</div><button className="orbit-toggle" onClick={()=>setOrbitPaused(!orbitPaused)} aria-label={orbitPaused?'Resume service animation':'Pause service animation'} aria-pressed={orbitPaused}>{orbitPaused?<Play size={13}/>:<Pause size={13}/>}<span>{orbitPaused?'Resume motion':'Pause motion'}</span></button></div></div><div className="mobile-hero-layout">
@@ -23,11 +60,10 @@ export default function Home(){const [menu,setMenu]=useState(false);const [orbit
   </div>
   <div className="studio-portfolio" aria-label="Selected agency projects">
     <div className="studio-portfolio-head"><span><i/> SELECTED WORK</span><span>01 — 03 / PORTFOLIO</span></div>
-    <a className="studio-portfolio-canvas" href="#work" aria-label={'Explore '+mobileHeroProjects[heroSlide].name+' in our portfolio'}>
-      {mobileHeroProjects.map((project,i)=><div key={project.name} className={'studio-project-slide'+(heroSlide===i?' is-active':'')} aria-hidden={heroSlide!==i}><img src={project.image} width={project.width} height={project.height} loading={i===0?'eager':'lazy'} alt={project.name+' project preview'}/></div>)}
-      <span className="studio-portfolio-shade" aria-hidden="true"/>
-      <span className="studio-project-caption"><span className="studio-project-type">{mobileHeroProjects[heroSlide].type}</span><strong>{mobileHeroProjects[heroSlide].name}</strong><ArrowUpRight size={19}/></span>
-    </a>
+    <div className="studio-portfolio-canvas studio-portfolio-3d">
+      <StudioWebGL image={mobileHeroProjects[heroSlide].image}/>
+      <a className="studio-project-caption studio-3d-project-caption" href="#work" aria-label={'Explore '+mobileHeroProjects[heroSlide].name+' in our portfolio'}><span className="studio-project-type">{mobileHeroProjects[heroSlide].type}</span><strong>{mobileHeroProjects[heroSlide].name}</strong><ArrowUpRight size={19}/></a>
+    </div>
     <div className="studio-portfolio-footer">
       <div className="studio-slide-controls" aria-label="Choose featured project">{mobileHeroProjects.map((project,i)=><button key={project.name} type="button" onClick={()=>setHeroSlide(i)} aria-label={'Show '+project.name} aria-pressed={i===heroSlide} className={heroSlide===i?'is-active':''}><span/></button>)}</div>
       <span className="studio-slide-counter">0{heroSlide+1} <small>/ 0{mobileHeroProjects.length}</small></span>
