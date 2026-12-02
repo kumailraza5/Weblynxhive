@@ -60,11 +60,11 @@ export function makeScene(canvas,initialImage,onReady=()=>{}){
  const unit=mesh(box(1,1,1)),screen=mesh(box(3.565,2.09,.007));
  const keys=[];for(let row=0;row<4;row++)for(let col=0;col<13;col++)keys.push(...box(col===12?.17:.205,.018,.135,-1.43+col*.239,-.574,-.47+row*.188));
  const keyboard=mesh(keys);
- let disposed=false;
+ let disposed=false,textureReady=false;
  function makeTexture(){const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([13,32,25,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return texture;}
  let current=makeTexture(),incoming=makeTexture(),imageUrl=initialImage,blend=0,fadeStart=0,pending=0;
  function upload(target,url,finish){const generation=++pending;const image=new Image();image.onload=()=>{if(disposed||generation!==pending)return;gl.bindTexture(gl.TEXTURE_2D,target);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);finish();};image.src=url;}
- upload(current,initialImage,()=>{});
+ upload(current,initialImage,()=>{textureReady=true;});
  function setImage(url){if(url===imageUrl)return;imageUrl=url;upload(incoming,url,()=>{fadeStart=performance.now();blend=0;});}
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
  gl.uniform3f(u.eye,0,1.35,5.35);gl.uniform1i(uniform('uImageA'),0);gl.uniform1i(uniform('uImageB'),1);
@@ -91,7 +91,7 @@ export function makeScene(canvas,initialImage,onReady=()=>{}){
   shape(screen,multiply(lid,translate(0,0,.061)),[1,1,1],0,0,true);
   shape(unit,multiply(lid,multiply(translate(0,-1.157,.06),scale(.3,.013,.004))),[.22,.255,.23],.7,.95);
   shape(unit,multiply(lid,multiply(translate(0,1.153,.06),scale(.035,.035,.008))),[.015,.02,.018],.6,.8);
-  if(!seen){seen=true;onReady();}
+  if(textureReady&&!seen){seen=true;onReady();}
  }
  raf=requestAnimationFrame(frame);
  return {setTilt(x,y){angleX=x;angleY=y;},setImage,setPaused(value){paused=value;},dispose(){disposed=true;cancelAnimationFrame(raf);for(const m of [unit,screen,keyboard]){gl.deleteBuffer(m.buffer);gl.deleteVertexArray(m.vao);}gl.deleteTexture(current);gl.deleteTexture(incoming);gl.deleteProgram(program);}};
