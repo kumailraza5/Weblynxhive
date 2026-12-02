@@ -122,3 +122,27 @@
   .studio-project-slide { transition: none; transform: none; }
   .studio-actions a { transition: none; }
 }
+
+
+/* Studio 3D hero: real modeled laptop, tasteful lighting, portfolio screen */
+@media (max-width: 760px) {
+ .studio-portfolio {background:linear-gradient(145deg,#111e18,#0a1410);border-color:#304c3d}
+ .studio-portfolio-canvas.studio-portfolio-3d {
+   aspect-ratio: 1.16; background:radial-gradient(ellipse at 50% 42%,#174633 0%,#0d1b15 64%,#09140f 100%);
+   position:relative; isolation:isolate; overflow:hidden;
+ }
+ .studio-3d-object {position:absolute;inset:0;overflow:hidden;touch-action:pan-y;contain:layout paint}
+ .studio-3d-aura {position:absolute;inset:auto 12% 5%;height:31%;border-radius:50%;background:#06bd8c2a;filter:blur(40px);pointer-events:none}
+ .studio-3d-fallback {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;opacity:1;transition:opacity .8s ease;filter:saturate(.8)}
+ .studio-webgl-canvas {position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .85s ease;pointer-events:none}
+ .studio-3d-object.is-ready .studio-webgl-canvas {opacity:1}
+ .studio-3d-object.is-ready .studio-3d-fallback {opacity:0}
+ .studio-3d-label {position:absolute;top:13px;left:14px;color:#a8dac5;font:600 8px 'DM Sans',sans-serif;letter-spacing:1.25px;z-index:4;text-shadow:0 2px 8px #07120f}
+ .studio-3d-label span {color:#37d2aa}
+ .studio-3d-project-caption {z-index:7;text-decoration:none}
+ .studio-portfolio-3d:after {content:'';position:absolute;inset:55% 0 0;pointer-events:none;background:linear-gradient(to top,#07120fee,transparent);z-index:5}
+ .studio-3d-project-caption .studio-project-type {color:#9fd6bd}
+}
+@media (prefers-reduced-motion: reduce) {
+ .studio-3d-fallback,.studio-webgl-canvas {transition:none!important}
+}
