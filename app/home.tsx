@@ -18,7 +18,7 @@ function StudioWebGL({image}:{image:string}){
   const [unsupported,setUnsupported]=useState(false);
   useEffect(()=>{
     const canvas=canvasRef.current;
-    if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(!canvas||!window.matchMedia('(max-width: 760px)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     let canceled=false;
     let observer:IntersectionObserver|null=null;
     let visibility=()=>{};
