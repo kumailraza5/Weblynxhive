@@ -20,72 +20,148 @@
 /* Image-led service cards */
 .service-grid{gap:22px;background:transparent;border:0;border-radius:0;overflow:visible}.service-grid article{padding:0;border:1px solid #304238;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:#131c17;transition:border-color .25s,transform .25s}.service-grid article:hover{background:#16221b;border-color:#597d69;transform:translateY(-4px)}.service-photo{position:relative;aspect-ratio:16/10;overflow:hidden;background:#23382d}.service-photo img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s;filter:saturate(.8)}.service-grid article:nth-child(2) .service-photo img,.service-grid article:nth-child(3) .service-photo img,.service-grid article:nth-child(4) .service-photo img{object-position:top}.service-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#07150d08 40%,#07150de8)}.service-grid article:hover .service-photo img{transform:scale(1.035)}.service-photo-caption{position:absolute;z-index:1;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:1.3px;color:#e7f2eb}.service-photo-caption span:last-child{border:1px solid #ffffff55;border-radius:30px;padding:5px 8px;font:10px monospace;letter-spacing:0}.service-card-body{display:flex;flex-direction:column;flex:1;padding:26px}.service-card-body h3{min-height:46px;line-height:1.4}.service-card-body p{margin:12px 0 22px;min-height:68px}.service-card-body .tags{margin-bottom:25px}.service-card-body>a{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2d4134;padding-top:19px;margin-top:auto;font-size:11px;color:#dae9de}.service-card-body>a:hover{color:var(--teal)}@media(max-width:1050px){.service-grid{gap:16px}.service-card-body{padding:21px}.service-photo-caption{left:17px;right:17px;font-size:8px}}@media(max-width:760px){.service-grid{grid-template-columns:1fr 1fr;gap:16px}.service-card-body{padding:20px}.service-photo{aspect-ratio:4/3}.service-photo-caption{left:13px;right:13px;font-size:7px;letter-spacing:.7px}.service-card-body h3{font-size:17px;min-height:48px}.service-card-body p{min-height:85px}}@media(max-width:560px){.service-grid{grid-template-columns:1fr;gap:24px}.service-photo{aspect-ratio:16/9}.service-card-body{padding:24px}.service-card-body h3{font-size:20px;min-height:0}.service-card-body p{font-size:13px;min-height:0}.service-photo-caption{left:21px;right:21px;font-size:9px}.service-card-body>a{font-size:12px}}@media(prefers-reduced-motion:reduce){.service-grid article,.service-photo img{transition:none}.service-grid article:hover,.service-grid article:hover .service-photo img{transform:none}}
 
-
-/* Mobile-only hero refinements: keep desktop layout unchanged. */
+/* Mobile hero redesign — mobile header, hero and feature layout only. */
 @media (max-width: 760px) {
-  .premium-hero { padding-top: 15px; padding-bottom: 24px; }
+  /* The sticky header should not dominate a small screen. */
+  header { height: 68px; padding-inline: 18px; gap: 11px; }
+  header .logo { width: 107px; }
+  header > .button {
+    margin-left: auto; min-height: 38px; padding: 9px 12px;
+    font-size: 10px; gap: 7px; white-space: nowrap;
+  }
+  header > .button svg { width: 15px; height: 15px; }
+  header .menu { display: grid; place-items: center; padding: 3px; }
+  header .menu svg { width: 23px; height: 23px; }
+  header nav { top: 68px; }
+
+  .premium-hero {
+    padding: 25px 0 36px;
+    background: radial-gradient(ellipse at 50% 55%, #0e49311c, transparent 70%), #07110f;
+  }
   .premium-hero .hero-inner { padding-inline: 20px; }
-  .premium-hero .hero-meta { font-size: 7px; letter-spacing: .65px; }
-  .premium-hero .premium-grid { gap: 0; }
-  .premium-hero .premium-copy { padding-top: 29px; }
+  .premium-hero .hero-meta {
+    justify-content: flex-start; font-size: 8px;
+    letter-spacing: .7px; line-height: 1.25;
+  }
+  .premium-hero .hero-meta > span:first-child {
+    display: inline-flex; align-items: center; max-width: 100%;
+    padding: 8px 11px; border: 1px solid #285442;
+    border-radius: 999px; background: #113025;
+    color: #b7f1d8; white-space: normal;
+  }
+  .premium-hero .hero-meta .dot {
+    flex: none; width: 5px; height: 5px; margin-right: 8px;
+  }
+
+  /* Flatten only the presentational copy wrapper so the illustration can
+     sit between the actions and service cards on mobile. */
+  .premium-hero .premium-grid {
+    display: flex; flex-direction: column; align-items: stretch;
+    gap: 0; min-height: 0;
+  }
+  .premium-hero .premium-copy { display: contents; }
   .premium-hero .premium-copy h1 {
-    font-size: clamp(28px, 7.3vw, 40px);
-    letter-spacing: -1.35px;
-    line-height: 1.2;
+    order: 1; width: 100%; margin-top: 22px;
+    font-size: clamp(26px, 8.1vw, 40px);
+    font-weight: 750; letter-spacing: -1.3px; line-height: 1.19;
     overflow-wrap: normal;
   }
-  .premium-hero .premium-copy h1 span { font-size: 1.06em; }
-  .premium-hero .premium-copy h1 span::after { bottom: -9px; height: 7px; border-top-width: 2px; }
+  .premium-hero .premium-copy h1 span {
+    font-size: 1.07em; color: #00dec1;
+  }
+  .premium-hero .premium-copy h1 span::after {
+    bottom: -9px; left: 18%; right: 7%;
+    height: 5px; border-top-width: 2px; opacity: .85;
+  }
   .premium-hero .premium-copy > p {
-    max-width: 490px; margin: 25px 0 24px;
-    font-size: 13px; line-height: 1.7;
+    order: 2; width: 100%; max-width: 490px;
+    font-size: 13px; line-height: 1.65;
+    margin: 24px 0 23px; color: #b3c1ba;
   }
   .premium-hero .hero-actions {
-    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 12px; align-items: center;
+    order: 3; width: 100%; display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center; gap: 12px;
   }
   .premium-hero .hero-actions .button {
-    padding: 14px 12px; font-size: 11px;
-    gap: 9px; white-space: nowrap;
+    min-width: 0; min-height: 48px; border-radius: 9px;
+    padding: 12px 11px; gap: 7px; font-size: 11px;
+    white-space: nowrap;
   }
+  .premium-hero .hero-actions .button svg { width: 17px; height: 17px; }
   .premium-hero .hero-actions .text-link {
-    justify-content: center; font-size: 11px; gap: 7px;
-    white-space: nowrap; padding-bottom: 7px;
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 7px; padding: 8px 0; font-size: 11px;
+    white-space: nowrap; text-align: center;
   }
+  .premium-hero .hero-actions .text-link svg { width: 16px; height: 16px; }
+
+  /* Let the device artwork lead, without the four moving overlays. */
+  .premium-hero .device-scene {
+    order: 4; width: 100%; max-width: 510px;
+    height: clamp(245px, 72vw, 360px);
+    margin: 23px auto 0; overflow: hidden;
+    border: 1px solid #254c3d; border-radius: 19px;
+    background: radial-gradient(ellipse at 50% 54%, #1257424d, #071713 70%);
+    box-shadow: inset 0 0 32px #0ed5a80c, 0 18px 40px #00000038;
+  }
+  .premium-hero .device-ring { inset: 13% 13%; opacity: .55; }
+  .premium-hero .hero-devices {
+    top: -3%; left: -6%; width: 112%; height: 108%;
+    max-width: none; object-fit: contain; object-position: center;
+    mask-image: radial-gradient(ellipse at center, #000 58%, transparent 83%);
+  }
+  .premium-hero .orbit-cards,
+  .premium-hero .orbit-toggle { display: none; }
+
+  /* Four compact, tappable service tiles rather than a cramped icon row. */
   .premium-hero .hero-service-strip {
-    gap: 5px; margin-top: 28px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    order: 5; width: 100%; max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px; margin-top: 24px;
   }
   .premium-hero .hero-service-strip a {
-    min-width: 0; gap: 9px; font-size: 9px; line-height: 1.35;
+    display: flex; flex-direction: row; align-items: center;
+    text-align: left; min-width: 0; gap: 10px;
+    min-height: 61px; padding: 10px;
+    background: #12231b; border: 1px solid #284b3c;
+    border-radius: 12px; font-size: 11px;
+    font-weight: 600; line-height: 1.35; color: #e8f6ed;
   }
   .premium-hero .hero-service-strip a > span {
-    width: 43px; height: 43px; border-radius: 14px;
+    flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px;
   }
-  .premium-hero .hero-service-strip a + a::before {
-    left: -3px; height: 47px;
+  .premium-hero .hero-service-strip a > span svg {
+    width: 20px; height: 20px;
   }
+  .premium-hero .hero-service-strip a + a::before { display: none; }
+  .premium-hero .hero-service-strip a:focus-visible {
+    outline-offset: 3px;
+  }
+
   .premium-hero .hero-proof {
-    display: grid; grid-template-columns: .8fr .8fr 1.2fr;
-    gap: 10px; margin-top: 27px; padding-top: 20px;
+    order: 6; width: 100%; max-width: none;
+    display: grid; grid-template-columns: .85fr .85fr 1.2fr;
+    gap: 12px; padding-top: 20px; margin-top: 24px;
+    border-top: 1px solid #294135;
   }
-  .premium-hero .hero-proof div { min-width: 0; }
+  .premium-hero .hero-proof div { min-width: 0; gap: 5px; }
   .premium-hero .hero-proof strong {
-    font-size: 19px; line-height: 1.25; overflow-wrap: anywhere;
+    font-size: 20px; line-height: 1.2; overflow-wrap: anywhere;
   }
-  .premium-hero .hero-proof div:last-child strong { font-size: 16px; }
+  .premium-hero .hero-proof div:last-child strong {
+    font-size: 16px; letter-spacing: -.5px;
+  }
   .premium-hero .hero-proof span { font-size: 9px; line-height: 1.5; }
-  .premium-hero .device-scene {
-    height: clamp(290px, 86vw, 395px); margin: 14px auto 0;
-  }
-  .premium-hero .orbit-card { max-width: 34%; }
 }
 @media (max-width: 360px) {
+  header { padding-inline: 14px; gap: 8px; }
+  header .logo { width: 101px; }
   .premium-hero .hero-inner { padding-inline: 16px; }
-  .premium-hero .premium-copy h1 { font-size: 26px; letter-spacing: -1.2px; }
-  .premium-hero .hero-actions { gap: 8px; }
+  .premium-hero .premium-copy h1 { letter-spacing: -1.2px; }
+  .premium-hero .hero-actions { gap: 7px; }
   .premium-hero .hero-actions .button,
   .premium-hero .hero-actions .text-link { font-size: 10px; }
-  .premium-hero .hero-service-strip a { font-size: 8px; }
+  .premium-hero .hero-service-strip a { font-size: 10px; gap: 8px; padding: 9px; }
   .premium-hero .hero-proof div:last-child strong { font-size: 14px; }
 }
