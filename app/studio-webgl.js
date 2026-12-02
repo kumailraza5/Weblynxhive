@@ -1,11 +1,11 @@
 // WebGL2 studio laptop: modeled geometry, physically inspired metal lighting and real project textures.
 // No external 3D runtime or CDN; mobile rendering has a static-image fallback.
-const vertexSource = \`#version 300 es
+const vertexSource = `#version 300 es
 in vec3 aPos; in vec3 aNormal; in vec2 aUv;
 uniform mat4 uModel, uCamera;
 out vec3 vNormal, vWorld; out vec2 vUv;
-void main(){vec4 p=uModel*vec4(aPos,1.);vWorld=p.xyz;vNormal=mat3(uModel)*aNormal;vUv=aUv;gl_Position=uCamera*p;}\`;
-const fragmentSource = \`#version 300 es
+void main(){vec4 p=uModel*vec4(aPos,1.);vWorld=p.xyz;vNormal=mat3(uModel)*aNormal;vUv=aUv;gl_Position=uCamera*p;}`;
+const fragmentSource = `#version 300 es
 precision highp float;
 in vec3 vNormal,vWorld; in vec2 vUv;
 uniform vec3 uColor,uEye;
@@ -28,7 +28,7 @@ void main(){
  lit+=vec3(.01,.8,.55)*teal*.3*uMetal;
  lit+=vec3(.23,.37,.32)*fresnel*.16*uMetal;
  outputColor=vec4(lit,1.);
-}\`;
+}`;
 const identity=()=>Float32Array.from([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 function multiply(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o;}
 function translate(x,y,z){const a=identity();a[12]=x;a[13]=y;a[14]=z;return a;}
